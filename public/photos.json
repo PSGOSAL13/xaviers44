@@ -1,0 +1,10 @@
+[
+  {
+    "id": "st-xaviers-original",
+    "title": "Where it all began",
+    "year": "St. Xavier's",
+    "caption": "Our original class photo. Tap “Find me”, mark your face and leave your Instagram so we can all reconnect.",
+    "src": "photos/class-photo.jpg",
+    "fallback": "photos/placeholder.svg"
+  }
+]

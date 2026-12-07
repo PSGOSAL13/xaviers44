@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>St. Xavier's – Find Your Friends</title>
+<meta name="description" content="Tap your face on our old class photo and reconnect on Instagram.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <p class="eyebrow">St. Xavier's · Class Reunion</p>
+  <h1>Remember this day?</h1>
+  <p class="sub">Find yourself in the photo, drop your Instagram, and let's all reconnect.</p>
+  <div class="count"><b id="total">0</b> found so far</div>
+</header>
+
+<main id="timeline"></main>
+
+<footer>Made by the batch, for the batch. Later chapters coming: new faces, new classes, same family.</footer>
+
+<div id="modal" class="modal" hidden>
+  <form id="form" class="sheet">
+    <h3>That's you! 👋</h3>
+    <label>Your name<input name="name" required maxlength="60" autocomplete="name"></label>
+    <label>Instagram username<input name="insta" required maxlength="40" placeholder="@yourhandle" autocapitalize="off" autocorrect="off"></label>
+    <label>One line (optional)<input name="note" maxlength="120" placeholder="Now in Bangalore, building apps…"></label>
+    <p class="hint">Your name, note and Instagram are shown publicly.</p>
+    <p id="err" class="err"></p>
+    <div class="row"><button type="button" id="cancel" class="ghost">Cancel</button><button class="primary">Add me</button></div>
+  </form>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

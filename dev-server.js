@@ -16,6 +16,24 @@ http.createServer((req, res) => {
     });
     return;
   }
+  if (u.pathname === '/api/save-faces' && req.method === 'POST') {
+    let raw = '';
+    req.on('data', (c) => (raw += c));
+    req.on('end', () => {
+      try {
+        const { id, faces, faceR } = JSON.parse(raw);
+        const file = path.join(__dirname, 'public', 'photos.json');
+        const all = JSON.parse(fs.readFileSync(file, 'utf8'));
+        const p = all.find((x) => x.id === id);
+        if (!p || !Array.isArray(faces)) throw new Error('bad');
+        p.faces = faces.map((f, i) => ({ id: String(f.id || 'f' + (i + 1)), x: +f.x, y: +f.y }));
+        p.faceR = +faceR || 2.4;
+        fs.writeFileSync(file, JSON.stringify(all, null, 1));
+        res.end('ok');
+      } catch { res.statusCode = 400; res.end('bad'); }
+    });
+    return;
+  }
   const f = path.join(__dirname, 'public', path.normalize(u.pathname === '/' ? 'index.html' : u.pathname).replace(/^(\.\.[/\\])+/, ''));
   fs.readFile(f, (e, d) => {
     if (e) { res.statusCode = 404; return res.end('Not found'); }

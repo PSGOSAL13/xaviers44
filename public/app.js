@@ -4,6 +4,7 @@ const mine = () => { try { return JSON.parse(localStorage.getItem('xc-mine') || 
 const saveMine = (m) => { try { localStorage.setItem('xc-mine', JSON.stringify(m)); } catch {} };
 const counts = {};
 let placing = null, pending = null;
+const EDIT = new URLSearchParams(location.search).has('edit');
 
 function toast(t) { const el = $('#toast'); el.textContent = t; el.hidden = false; setTimeout(() => (el.hidden = true), 2500); }
 function updateTotal() { $('#total').textContent = Object.values(counts).reduce((a, b) => a + b, 0); }
@@ -20,7 +21,7 @@ function build(p) {
   const sec = document.createElement('section');
   sec.className = 'chapter';
   sec.innerHTML = `<div class="year">${esc(p.year)}</div><h2>${esc(p.title)}</h2><p class="cap">${esc(p.caption)}</p>
-  <div class="bar"><button class="primary find">📍 Find me</button><span class="status" style="color:var(--mute)"></span></div>
+  <div class="bar"><button class="primary find">✍️ Add your details</button><button class="ghost tg">Hide names</button><span class="status" style="color:var(--mute)"></span></div>
   <div class="stage"><img alt="${esc(p.title)}"></div><div class="list"></div>`;
   const img = $('img', sec);
   img.onerror = () => { if (p.fallback && !img.src.endsWith(p.fallback)) img.src = p.fallback; };
@@ -32,7 +33,7 @@ function build(p) {
   function render(list, fresh) {
     const m = mine()[p.id] || {};
     closeTip();
-    stage.querySelectorAll('.pin').forEach((e) => e.remove());
+    stage.querySelectorAll('.pin,.nm').forEach((e) => e.remove());
     list.sort((a, b) => a.at - b.at).forEach((pin) => {
       const b = document.createElement('button');
       b.className = 'pin' + (m[pin.id] ? ' mine' : '') + (pin.id === fresh ? ' new' : '');
@@ -56,21 +57,75 @@ function build(p) {
         stage.appendChild(tip);
       };
       stage.appendChild(b);
+      const n = document.createElement('span');
+      n.className = 'nm' + (pin.x < 8 ? ' l' : pin.x > 92 ? ' r' : '');
+      n.style.left = pin.x + '%'; n.style.top = pin.y + '%';
+      n.textContent = pin.name.split(/\s+/)[0];
+      stage.appendChild(n);
     });
     $('.list', sec).innerHTML = list.map((x) => `<a href="https://instagram.com/${encodeURIComponent(x.insta)}" target="_blank" rel="noopener noreferrer">${esc(x.name)}<span>@${esc(x.insta)}</span></a>`).join('');
     $('.status', sec).textContent = list.length ? `${list.length} tagged` : 'Be the first to tag yourself!';
     counts[p.id] = list.length; updateTotal();
   }
-  async function load(fresh) { try { render(await api(p.id), fresh); } catch { $('.status', sec).textContent = 'Could not load tags'; } }
+  $('.tg', sec).onclick = (e) => { const h = stage.classList.toggle('nonames'); e.target.textContent = h ? 'Show names' : 'Hide names'; };
+  const faces = p.faces || [];
+  let taken = new Set();
+  function drawBlocks() {
+    stage.querySelectorAll('.block').forEach((e) => e.remove());
+    faces.forEach((f) => {
+      if (taken.has(f.id) && !EDIT) return;
+      const b = document.createElement('button');
+      b.className = 'block' + (taken.has(f.id) ? ' taken' : '');
+      b.style.left = f.x + '%'; b.style.top = f.y + '%'; b.style.width = (p.faceR || 2.4) * 2 + '%';
+      b.setAttribute('aria-label', 'Choose this face');
+      b.onclick = (e) => {
+        e.stopPropagation();
+        if (EDIT) return;
+        if (placing !== p.id || taken.has(f.id)) return;
+        pending = { photo: p.id, faceId: f.id, reload: load };
+        placing = null; stage.classList.remove('placing');
+        $('#modal').hidden = false; $('#form [name=name]').focus();
+      };
+      if (EDIT) {
+        b.title = 'Drag to move, double-click to delete';
+        b.ondblclick = (e) => { e.stopPropagation(); faces.splice(faces.indexOf(f), 1); drawBlocks(); };
+        b.onpointerdown = (e) => {
+          e.preventDefault(); e.stopPropagation(); b.setPointerCapture(e.pointerId);
+          const r = img.getBoundingClientRect();
+          b.onpointermove = (m) => {
+            f.x = +Math.min(100, Math.max(0, ((m.clientX - r.left) / r.width) * 100)).toFixed(2);
+            f.y = +Math.min(100, Math.max(0, ((m.clientY - r.top) / r.height) * 100)).toFixed(2);
+            b.style.left = f.x + '%'; b.style.top = f.y + '%';
+          };
+          b.onpointerup = () => { b.onpointermove = null; b.onpointerup = null; };
+        };
+      }
+      stage.appendChild(b);
+    });
+  }
+  async function load(fresh) { try { const l = await api(p.id); taken = new Set(l.map((x) => x.faceId)); render(l, fresh); drawBlocks(); } catch { $('.status', sec).textContent = 'Could not load tags'; } }
 
-  $('.find', sec).onclick = () => { closeTip(); placing = p.id; stage.classList.add('placing'); toast('Now tap your face in the photo'); };
+  $('.find', sec).onclick = () => { closeTip(); placing = p.id; stage.classList.add('placing'); toast(faces.length ? 'Tap the circle on your face' : 'Now tap your face in the photo'); stage.classList.toggle('placing', true); };
   stage.addEventListener('click', (e) => {
-    if (placing !== p.id) return closeTip();
     const r = img.getBoundingClientRect();
-    pending = { photo: p.id, x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100, reload: load };
+    const px = ((e.clientX - r.left) / r.width) * 100, py = ((e.clientY - r.top) / r.height) * 100;
+    if (EDIT) { faces.push({ id: 'f' + Date.now().toString(36), x: +px.toFixed(2), y: +py.toFixed(2) }); drawBlocks(); return; }
+    if (placing !== p.id) return closeTip();
+    if (faces.length) return toast('Tap one of the glowing circles on a face');
+    pending = { photo: p.id, x: px, y: py, reload: load };
     placing = null; stage.classList.remove('placing');
     $('#modal').hidden = false; $('#form [name=name]').focus();
   });
+  if (EDIT) {
+    $('.bar', sec).insertAdjacentHTML('beforeend', '<button class="primary save">💾 Save faces</button><label style="color:var(--mute)">Size <input type="range" class="sz" min="1.2" max="4" step="0.1" value="${p.faceR || 2.4}"></label><span style="color:var(--gold)">EDIT: click photo = add · drag = move · double-click = delete</span>');
+    $('.sz', sec).oninput = (e) => { p.faceR = +e.target.value; drawBlocks(); };
+    $('.save', sec).onclick = async () => {
+      try {
+        const r = await fetch('/api/save-faces', { method: 'POST', body: JSON.stringify({ id: p.id, faces, faceR: p.faceR || 2.4 }) });
+        if (!r.ok) throw 0; toast('Saved ' + faces.length + ' faces to photos.json ✔');
+      } catch { toast('Save failed (only works on the local dev server)'); }
+    };
+  }
   load();
   return sec;
 }
@@ -82,7 +137,7 @@ $('#form').onsubmit = async (e) => {
   try {
     const res = await api(pending.photo, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: f.get('name'), insta: f.get('insta'), note: f.get('note'), x: pending.x, y: pending.y }),
+      body: JSON.stringify({ name: f.get('name'), insta: f.get('insta'), note: f.get('note'), faceId: pending.faceId, x: pending.x, y: pending.y }),
     });
     const all = mine(); (all[pending.photo] ||= {})[res.id] = res.token; saveMine(all);
     $('#modal').hidden = true; e.target.reset(); toast("You're on the wall! 🎉");

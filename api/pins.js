@@ -17,7 +17,8 @@ module.exports = async (req, res) => {
   try {
     const q = req.query || Object.fromEntries(new URL(req.url, 'http://x').searchParams);
     const photo = clean(q.photo, 40);
-    if (!photos.some((p) => p.id === photo)) return res.status(400).json({ error: 'Unknown photo' });
+    const meta = photos.find((p) => p.id === photo);
+    if (!meta) return res.status(400).json({ error: 'Unknown photo' });
 
     if (req.method === 'GET') {
       return res.status(200).json((await store.list(photo)).map(publicPin));
@@ -31,13 +32,22 @@ module.exports = async (req, res) => {
       const insta = clean(b.insta, 40).replace(/^@/, '').replace(/^.*instagram\.com\//i, '').replace(/[/?].*$/, '');
       if (!name) return res.status(400).json({ error: 'Name is required' });
       if (!/^[A-Za-z0-9._]{1,30}$/.test(insta)) return res.status(400).json({ error: 'Enter a valid Instagram username' });
-      if (![b.x, b.y].every((v) => Number.isFinite(Number(v)))) return res.status(400).json({ error: 'Tap your face on the photo' });
+      let x, y, faceId = '';
+      if (meta.faces && meta.faces.length) {
+        const face = meta.faces.find((f) => f.id === b.faceId);
+        if (!face) return res.status(400).json({ error: 'Pick one of the face blocks on the photo' });
+        if ((await store.list(photo)).some((p) => p.faceId === face.id)) return res.status(409).json({ error: 'Someone already claimed that face. Pick another.' });
+        faceId = face.id; x = face.x; y = face.y;
+      } else {
+        if (![b.x, b.y].every((v) => Number.isFinite(Number(v)))) return res.status(400).json({ error: 'Tap your face on the photo' });
+        x = num(b.x); y = num(b.y);
+      }
       const token = crypto.randomBytes(16).toString('hex');
       const pin = {
         id: crypto.randomBytes(6).toString('hex'),
         name, insta,
         note: clean(b.note, 120),
-        x: num(b.x), y: num(b.y),
+        faceId, x, y,
         at: Date.now(),
         tokenHash: sha(token),
       };

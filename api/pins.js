@@ -31,7 +31,7 @@ module.exports = async (req, res) => {
       const name = clean(b.name, 60);
       const insta = clean(b.insta, 40).replace(/^@/, '').replace(/^.*instagram\.com\//i, '').replace(/[/?].*$/, '');
       if (!name) return res.status(400).json({ error: 'Name is required' });
-      if (!/^[A-Za-z0-9._]{1,30}$/.test(insta)) return res.status(400).json({ error: 'Enter a valid Instagram username' });
+      if (!/^(?!.*\.\.)(?!\.)(?!.*\.$)[A-Za-z0-9._]{1,30}$/.test(insta)) return res.status(400).json({ error: 'Enter a valid Instagram username' });
       let x, y, faceId = '';
       if (meta.faces && meta.faces.length) {
         const face = meta.faces.find((f) => f.id === b.faceId);

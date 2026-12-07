@@ -5,25 +5,33 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>St. Xavier's – Find Your Friends</title>
 <meta name="description" content="Tap your face on our old class photo and reconnect on Instagram.">
+<meta name="theme-color" content="#0a1f17">
+<link rel="icon" type="image/png" href="brand/favicon.png">
+<link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Playfair+Display:wght@600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="hero">
+  <img class="crest" src="brand/crest.png" alt="St. Xavier's crest">
   <p class="eyebrow">St. Xavier's · Class Reunion</p>
   <h1>Remember this day?</h1>
+  <p class="motto">Live For Others</p>
   <p class="sub">Find yourself in the photo, drop your Instagram, and let's all reconnect.</p>
   <div class="count"><b id="total">0</b> found so far</div>
 </header>
 
 <main id="timeline"></main>
 
-<footer>Made by the batch, for the batch. Later chapters coming: new faces, new classes, same family.</footer>
+<footer class="foot"><div class="foot-in">Made by the batch, for the batch. Later chapters coming: new faces, new classes, same family.</div></footer>
 
 <div id="modal" class="modal" hidden>
   <form id="form" class="sheet">
     <h3>That's you! 👋</h3>
     <label>Your name<input name="name" required maxlength="60" autocomplete="name"></label>
-    <label>Instagram username<input name="insta" required maxlength="40" placeholder="@yourhandle" autocapitalize="off" autocorrect="off"></label>
+    <label>Instagram username<input name="insta" required maxlength="80" placeholder="@yourhandle or profile link" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="email"></label>
+    <p id="imsg" class="hint"></p>
     <label>One line (optional)<input name="note" maxlength="120" placeholder="Now in Bangalore, building apps…"></label>
     <p class="hint">Your name, note and Instagram are shown publicly.</p>
     <p id="err" class="err"></p>

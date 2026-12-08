@@ -25,7 +25,7 @@ module.exports = async (req, res) => {
     }
 
     if (req.method === 'POST') {
-      const ip = String(req.headers['x-forwarded-for'] || 'local').split(',')[0].trim();
+      const ip = String(req.headers['cf-connecting-ip'] || req.headers['x-forwarded-for'] || 'local').split(',')[0].trim();
       if (!(await store.hit(`post:${ip}`, 8, 3600))) return res.status(429).json({ error: 'Too many submissions, try later.' });
       const b = body(req);
       const name = clean(b.name, 60);

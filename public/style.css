@@ -48,10 +48,14 @@ footer{text-align:center;color:var(--mute);padding:30px 16px 50px;font-size:14px
 .block.taken{border-color:#6fe0a8;background:#6fe0a822;animation:none!important}
 @keyframes glow{to{box-shadow:0 0 14px 3px #e0b84faa}}
 
-.nm{position:absolute;transform:translate(-50%,18px);background:#000c;color:#fff;font:600 11px/1.2 sans-serif;padding:2px 6px;border-radius:6px;white-space:nowrap;pointer-events:none;z-index:4}
-.nm.l{transform:translate(-10px,18px)}.nm.r{transform:translate(calc(-100% + 10px),18px)}
+.nm{position:absolute;transform:translate(-50%,1px);background:#000b;color:#fff;font:600 8px/1.2 sans-serif;padding:1px 3px;border:0;border-radius:3px;white-space:nowrap;cursor:pointer;z-index:4;min-width:0;min-height:0}
+.nm.l{transform:translate(0,1px)}.nm.r{transform:translate(-100%,1px)}
+.nm:hover,.nm.open{background:var(--gold);color:#241a08;z-index:6}
+.nm.mine{color:#6fe0a8}.nm.mine:hover,.nm.mine.open{color:#241a08}
+.nm.new{animation:nmpop 1.2s}
+@keyframes nmpop{0%,40%{background:var(--gold);color:#241a08}}
 .nonames .nm{display:none}
-@media(max-width:600px){.nm{font-size:9px;padding:1px 4px}}
+@media(max-width:600px){.nm{font-size:7px;padding:0 2px}}
 
 /* ---- mobile ---- */
 .scroller{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px}

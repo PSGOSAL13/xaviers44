@@ -30,17 +30,19 @@ function build(p) {
   img.src = p.src;
   const stage = $('.stage', sec);
   let tip = null;
-  const closeTip = () => { tip?.remove(); tip = null; stage.querySelectorAll('.pin.open').forEach((e) => e.classList.remove('open')); };
+  const closeTip = () => { tip?.remove(); tip = null; stage.querySelectorAll('.nm.open').forEach((e) => e.classList.remove('open')); };
 
   function render(list, fresh) {
     const m = mine()[p.id] || {};
     closeTip();
     stage.querySelectorAll('.pin,.nm').forEach((e) => e.remove());
     list.sort((a, b) => a.at - b.at).forEach((pin) => {
+      // name label only (no circle), sitting just below the face; tap it for Instagram
       const b = document.createElement('button');
-      b.className = 'pin' + (m[pin.id] ? ' mine' : '') + (pin.id === fresh ? ' new' : '');
+      b.className = 'nm' + (pin.x < 8 ? ' l' : pin.x > 92 ? ' r' : '') + (m[pin.id] ? ' mine' : '') + (pin.id === fresh ? ' new' : '');
       b.style.left = pin.x + '%'; b.style.top = pin.y + '%';
-      b.textContent = initials(pin.name); b.title = pin.name;
+      b.style.marginTop = (p.faceR || 2.4) + '%';
+      b.textContent = pin.name.split(/\s+/)[0]; b.title = pin.name;
       b.onclick = (e) => {
         e.stopPropagation(); closeTip(); b.classList.add('open');
         tip = document.createElement('div'); tip.className = 'tip';
@@ -59,11 +61,6 @@ function build(p) {
         stage.appendChild(tip);
       };
       stage.appendChild(b);
-      const n = document.createElement('span');
-      n.className = 'nm' + (pin.x < 8 ? ' l' : pin.x > 92 ? ' r' : '');
-      n.style.left = pin.x + '%'; n.style.top = pin.y + '%';
-      n.textContent = pin.name.split(/\s+/)[0];
-      stage.appendChild(n);
     });
     $('.list', sec).innerHTML = list.map((x) => `<a href="https://instagram.com/${encodeURIComponent(x.insta)}" target="_blank" rel="noopener noreferrer">${esc(x.name)}<span><i class="igbadge s">${IGI}</i> @${esc(x.insta)}</span></a>`).join('');
     $('.status', sec).textContent = list.length ? `${list.length} tagged` : 'Be the first to tag yourself!';
@@ -132,7 +129,7 @@ function build(p) {
     clickTimer = setTimeout(() => showCircles(placing !== p.id), 260);
   });
   stage.addEventListener('dblclick', (e) => {
-    if (EDIT || e.target.closest('.pin,.block,.tip')) return;
+    if (EDIT || e.target.closest('.pin,.nm,.block,.tip')) return;
     clearTimeout(clickTimer);
     const r = stage.getBoundingClientRect();
     const fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
